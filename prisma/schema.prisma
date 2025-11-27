@@ -1,0 +1,81 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum StatusPeminjam {
+  aktif
+  tidak_aktif
+}
+
+enum StatusPinjam {
+  diproses
+  disetujui
+  ditolak
+  selesai
+}
+
+model Peminjam {
+  id               String             @id @default(cuid())
+  nama_peminjam    String             @db.VarChar(150)
+  tgl_daftar       DateTime
+  email_peminjam   String             @unique @db.VarChar(100)
+  pass_peminjam    String             @db.VarChar(100)
+  foto_peminjam    String?            @db.VarChar(255)
+  status_peminjam  StatusPeminjam     @default(aktif)
+  createdAt        DateTime           @default(now())
+  peminjaman       Peminjaman[]
+  detil_peminjaman Detil_Peminjaman[]
+}
+
+model Admin {
+  id          String @id @default(cuid())
+  nama_admin  String @db.VarChar(50)
+  email_admin String @unique @db.VarChar(100)
+  pass_admin  String @db.VarChar(100)
+}
+
+model Buku {
+  id_buku          String             @id @default(cuid())
+  judul_buku       String             @db.VarChar(200)
+  nama_pengarang   String             @db.VarChar(50)
+  nama_penerbit    String             @db.VarChar(50)
+  tgl_terbit       DateTime           @db.Date
+  jumlah_buku      Int
+  peminjaman       Peminjaman[]
+  detil_peminjaman Detil_Peminjaman[]
+}
+
+model Peminjaman {
+  id_peminjaman    String       @id @default(cuid())
+  id_peminjam      String       @db.VarChar(100)
+  id_buku          String       @db.VarChar(100)
+  tgl_pesan        DateTime     @default(now()) @db.Date
+  tgl_ambil        DateTime     @db.Date
+  tgl_wajibkembali DateTime     @db.Date
+  tgl_kembali      DateTime     @db.Date
+  status_pinjam    StatusPinjam @default(diproses)
+
+  peminjam Peminjam @relation(fields: [id_peminjam], references: [id])
+  buku     Buku     @relation(fields: [id_buku], references: [id_buku])
+}
+
+model Detil_Peminjaman {
+  id_detil_peminjam String @db.VarChar(100)
+  id_buku           String @db.VarChar(100)
+
+  peminjam Peminjam @relation(fields: [id_detil_peminjam], references: [id])
+  buku     Buku     @relation(fields: [id_buku], references: [id_buku])
+
+  @@id([id_detil_peminjam, id_buku])
+}
